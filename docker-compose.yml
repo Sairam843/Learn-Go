@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:latest
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: shop
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata2:/var/lib/postgresql/data
+      - ./dbschema.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  go_api:
+    build: .
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: admin
+      DB_PASSWORD: root
+      DB_NAME: shop
+      SSL_MODE: disable
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata2:
